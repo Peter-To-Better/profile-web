@@ -1,119 +1,74 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { localePath, t, type Lang } from "../i18n";
+import LanguageLink from "./LanguageLink";
+import PMark from "./PMark";
 
-export default function Navbar() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+const sections = ["work", "stack", "about", "contact"] as const;
+const BLOG = "https://peter-to-better.com/";
 
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
-  };
+export default function Navbar({ lang }: { lang: Lang }) {
+  const [open, setOpen] = useState(false);
+  const text = t(lang).nav;
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [open]);
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b-4 border-black neubrutalism-shadow">
-      <div className="max-w-7xl mx-auto px-4 md:px-6 py-3 md:py-4 flex justify-between items-center">
-        <a
-          href="#hero"
-          className="text-black text-xl md:text-3xl font-black hover:text-[#ff6b6b] transition-colors cursor-pointer"
-        >
-          PETER CHEN
-        </a>
+    <header className="fixed inset-x-0 top-0 z-50 bg-navy text-mist">
+      <nav aria-label={text.label} className="wrap flex h-16 items-center justify-between">
+        <Link href={localePath(lang, "/")} aria-label={text.home} className="flex items-center gap-3 text-ivory">
+          <PMark className="h-8 w-auto" />
+          <span className="font-display text-lg font-bold tracking-tight">Peter to better</span>
+        </Link>
 
-        <div className="hidden md:flex space-x-6 text-sm md:text-base">
-          <a
-            href="#projects"
-            className="text-black hover:text-[#ff6b6b] transition-colors cursor-pointer font-bold px-4 py-2 border-2 border-black hover:bg-[#ff6b6b] hover:text-white hover:border-[#ff6b6b]"
-          >
-            PROJECTS
+        <div className="hidden items-center gap-8 md:flex">
+          {sections.map((id) => (
+            <Link key={id} href={localePath(lang, `/#${id}`)} className="transition-colors hover:text-ivory">
+              {text[id]}
+            </Link>
+          ))}
+          <a href={BLOG} className="transition-colors hover:text-ivory">
+            {text.blog}
           </a>
-          <a
-            href="#skills"
-            className="text-black hover:text-[#ff6b6b] transition-colors cursor-pointer font-bold px-4 py-2 border-2 border-black hover:bg-[#ff6b6b] hover:text-white hover:border-[#ff6b6b]"
-          >
-            SKILLS
-          </a>
-          <a
-            href="#contact"
-            className="text-black hover:text-[#ff6b6b] transition-colors cursor-pointer font-bold px-4 py-2 border-2 border-black hover:bg-[#ff6b6b] hover:text-white hover:border-[#ff6b6b]"
-          >
-            CONTACT
-          </a>
+          <LanguageLink lang={lang} className="border-l border-navy-line pl-8 text-ivory hover:underline hover:underline-offset-4" />
         </div>
 
-        <button
-          onClick={toggleMenu}
-          className="md:hidden w-12 h-12 bg-white border-4 border-black flex flex-col justify-center items-center cursor-pointer neubrutalism-shadow hover:scale-105 transition-transform"
-        >
-          <motion.div
-            className="w-6 h-0.5 bg-black mb-1"
-            animate={{
-              rotate: isMenuOpen ? 45 : 0,
-              y: isMenuOpen ? 6 : 0,
-            }}
-            transition={{ duration: 0.3 }}
-          />
-          <motion.div
-            className="w-6 h-0.5 bg-black mb-1"
-            animate={{
-              opacity: isMenuOpen ? 0 : 1,
-            }}
-            transition={{ duration: 0.3 }}
-          />
-          <motion.div
-            className="w-6 h-0.5 bg-black"
-            animate={{
-              rotate: isMenuOpen ? -45 : 0,
-              y: isMenuOpen ? -6 : 0,
-            }}
-            transition={{ duration: 0.3 }}
-          />
-        </button>
-      </div>
-
-      <AnimatePresence>
-        {isMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="md:hidden bg-white border-t-4 border-black neubrutalism-shadow"
+        <div className="flex items-center gap-2 md:hidden">
+          <LanguageLink lang={lang} className="p-2 text-ivory" />
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? text.close : text.open}
+            className="-mr-2.5 p-2.5"
           >
-            <div className="px-4 py-6 space-y-4">
-              <motion.a
-                href="#projects"
-                className="w-full text-left text-black hover:text-[#ff6b6b] transition-colors cursor-pointer font-bold px-6 py-4 border-4 border-black hover:bg-[#ff6b6b] hover:text-white hover:border-[#ff6b6b] neubrutalism-shadow hover:scale-105 transition-transform block"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.1 }}
-              >
-                PROJECTS
-              </motion.a>
+            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+              <path strokeLinecap="round" d={open ? "M6 18L18 6M6 6l12 12" : "M4 8h16M4 16h11"} />
+            </svg>
+          </button>
+        </div>
+      </nav>
 
-              <motion.a
-                href="#skills"
-                className="w-full text-left text-black hover:text-[#ff6b6b] transition-colors cursor-pointer font-bold px-6 py-4 border-4 border-black hover:bg-[#ff6b6b] hover:text-white hover:border-[#ff6b6b] neubrutalism-shadow hover:scale-105 transition-transform block"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.2 }}
-              >
-                SKILLS
-              </motion.a>
-
-              <motion.a
-                href="#contact"
-                className="w-full text-left text-black hover:text-[#ff6b6b] transition-colors cursor-pointer font-bold px-6 py-4 border-4 border-black hover:bg-[#ff6b6b] hover:text-white hover:border-[#ff6b6b] neubrutalism-shadow hover:scale-105 transition-transform block"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.3 }}
-              >
-                CONTACT
-              </motion.a>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </nav>
+      <div id="mobile-menu" hidden={!open} className="border-t border-navy-line md:hidden">
+        <div className="wrap flex flex-col py-3 font-display text-xl">
+          {sections.map((id) => (
+            <Link key={id} href={localePath(lang, `/#${id}`)} onClick={() => setOpen(false)} className="py-3 text-ivory">
+              {text[id]}
+            </Link>
+          ))}
+          <a href={BLOG} className="py-3 text-ivory">
+            {text.blog}
+          </a>
+        </div>
+      </div>
+    </header>
   );
 }
